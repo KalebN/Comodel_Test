@@ -1,0 +1,13 @@
+unique_name: ABOs Renewed
+object_type: metric
+label: ABOs Renewed
+description: Eligible ABOs renewed by the end of the month (within the 3-month grace period). Shows the last month of a longer period (quarter, year). Do not filter on this measure directly; filter on its rate or on dates instead.
+calculation_method: sum
+format: '#,##0'
+semi_additive:
+  position: last
+  relationships:
+  - renewal_date
+unrelated_dimensions_handling: repeat
+dataset: qds_renewal_monthly
+column: renewed_flag

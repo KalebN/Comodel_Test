@@ -1,0 +1,9 @@
+unique_name: Adjustment Count
+object_type: metric
+label: Adjustment Count
+description: Number of adjustments (line or order level).
+calculation_method: count non-null
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_adjustment
+column: adjustment_key

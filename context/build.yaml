@@ -1,0 +1,35 @@
+# build.yaml for atscale-sml-model-generator
+inputs:
+  use_case: ./use_case.md
+  nlqs: ./nlqs.md
+  ddl: ./ddl.sql
+  erd: ./erd.mmd
+  data_source:
+    data_profile_yaml: ./data_profile.yaml
+
+output_dir: ./build/order_account_analytics
+
+unrelated_dimension_handling: repeat
+warehouse: BigQuery
+database: amw-semantic-layer-poc-dev
+schema: order_mart          # primary connection; see connections below
+# Three connections are required (one per schema) on the AtScale data source named below.
+# account_mart is only read inside query datasets (fully qualified), via the order_mart connection.
+as_connection: Amway_GBQ
+connections:
+  - unique_name: con_amw-semantic-layer-poc-dev_order_mart
+    schema: order_mart
+  - unique_name: con_amw-semantic-layer-poc-dev_common_mart
+    schema: common_mart
+  - unique_name: con_amw-semantic-layer-poc-dev_dates_mart
+    schema: dates_mart
+
+model_unique_name: order_account_analytics
+catalog_unique_name: order_account_analytics_catalog
+currency: local (JPY / KRW, no conversion)
+time_window: fiscal          # fiscal Sep-Aug named by end year, plus a calendar hierarchy
+use_cases_covered: all
+use_cases_excluded: [operational reporting (spec pending)]
+semi_additive_default: last_non_empty   # for the repeat-buyer and renewal snapshot measures; order facts are sum
+mode: programmatic
+on_uncertain: fail

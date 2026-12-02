@@ -1,0 +1,6 @@
+unique_name: Average Order Value
+object_type: metric_calc
+label: Average Order Value
+description: 'Total Order Value / Order Count. In local currency (yen for Japan, won for Korea): compare within a market, not across markets.'
+format: '#,##0'
+expression: Divide([Measures].[Total Order Value], [Measures].[Order Count])

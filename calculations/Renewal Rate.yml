@@ -1,0 +1,6 @@
+unique_name: Renewal Rate
+object_type: metric_calc
+label: Renewal Rate
+description: ABOs Renewed / ABOs Eligible for Renewal. Monthly through Sep-Nov; at performance-year level shows the November (final) rate. Blank for cohorts before renewal contract data exists in that market. Use one calendar (calendar or fiscal) per query.
+format: percent
+expression: Divide([Measures].[ABOs Renewed], [Measures].[ABOs Eligible for Renewal])

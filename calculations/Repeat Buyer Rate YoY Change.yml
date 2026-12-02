@@ -1,0 +1,10 @@
+unique_name: Repeat Buyer Rate YoY Change
+object_type: metric_calc
+label: Repeat Buyer Rate YoY Change
+description: Repeat Buyer Rate minus Repeat Buyer Rate LY, in percentage points (e.g. 1.5% = up 1.5 points). Empty when either year has no data. Use one calendar (calendar or fiscal) per query.
+format: percent
+expression: |-
+  CASE
+    WHEN ISEMPTY([Measures].[Repeat Buyer Rate]) OR ISEMPTY([Measures].[Repeat Buyer Rate LY]) THEN NULL
+    ELSE [Measures].[Repeat Buyer Rate] - [Measures].[Repeat Buyer Rate LY]
+  END

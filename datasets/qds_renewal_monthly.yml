@@ -1,0 +1,75 @@
+unique_name: qds_renewal_monthly
+object_type: dataset
+label: Renewal Monthly
+description: Eligible ABOs (active ABO at the August month-end snapshot) x Sep-Nov grace months. renewed_flag = RENEWAL/AUTO_RENEWAL contract covering the next period signed by month end; active_flag = still an active ABO at month end.
+connection_id: con_amw-semantic-layer-poc-dev_order_mart
+sql: |
+  WITH elig AS (
+    SELECT s.affiliate_id, s.account_id, s.account_key, s.snapshot_date AS py_end
+    FROM `amw-semantic-layer-poc-dev.account_mart.dim_account_monthly_snapshot` s
+    WHERE EXTRACT(MONTH FROM s.snapshot_date) = 8
+      AND s.affiliate_id IN (70, 180)
+      AND s.account_type_cd = 'I'   /* I = business owner (ABO), verified */
+      AND s.is_active
+  ),
+  months AS (
+    SELECT e.*, DATE_ADD(DATE_ADD(e.py_end, INTERVAL 1 DAY), INTERVAL k MONTH) AS month_date
+    FROM elig e, UNNEST([0, 1, 2]) AS k
+  ),
+  ren AS (   /* renewal contracts: signed date, falling back to accepted date */
+    SELECT c.affiliate_id, c.account_id, c.end_date,
+           IF(c.signed_date > DATE '1900-01-01', c.signed_date, c.accepted_date) AS eff_date
+    FROM `amw-semantic-layer-poc-dev.account_mart.fct_account_contract` c
+    WHERE c.contract_type_cd IN ('RENEWAL', 'AUTO_RENEWAL')
+      AND c.affiliate_id IN (70, 180)
+  ),
+  base AS (
+  SELECT
+    m.affiliate_id,
+    m.account_id,
+    m.account_key,
+    m.month_date,
+    m.py_end,
+    1 AS eligible_flag,
+    MAX(IF(r.account_id IS NOT NULL, 1, 0)) AS renewed_flag,   /* renewal contract covering the next period, signed by month end */
+    MAX(IF(s.is_active AND s.account_type_cd = 'I', 1, 0)) AS active_flag   /* still an active ABO at month end */
+  FROM months m
+  LEFT JOIN ren r
+    ON  r.affiliate_id = m.affiliate_id
+    AND r.account_id   = m.account_id
+    AND r.end_date > m.py_end
+    AND r.eff_date > DATE '1900-01-01'
+    AND r.eff_date < DATE_ADD(m.month_date, INTERVAL 1 MONTH)
+  LEFT JOIN `amw-semantic-layer-poc-dev.account_mart.dim_account_monthly_snapshot` s
+    ON  s.affiliate_id = m.affiliate_id
+    AND s.account_id   = m.account_id
+    AND s.snapshot_month_key = EXTRACT(YEAR FROM m.month_date) * 100 + EXTRACT(MONTH FROM m.month_date)
+  WHERE m.month_date <= CURRENT_DATE()
+  GROUP BY 1, 2, 3, 4, 5
+  )
+  SELECT
+    b.affiliate_id,
+    b.account_id,
+    b.account_key,
+    b.month_date,
+    b.eligible_flag,
+    /* NULL (not 0) when the market has no renewal contracts at all for this cohort:
+       contract history does not reach back that far, so the rate is unknown, not 0% */
+    IF(SUM(b.renewed_flag) OVER (PARTITION BY b.affiliate_id, b.py_end) = 0, NULL, b.renewed_flag) AS renewed_flag,
+    b.active_flag
+  FROM base b
+columns:
+- name: affiliate_id
+  data_type: long
+- name: account_id
+  data_type: long
+- name: account_key
+  data_type: long
+- name: month_date
+  data_type: date
+- name: eligible_flag
+  data_type: long
+- name: renewed_flag
+  data_type: long
+- name: active_flag
+  data_type: long

@@ -1,0 +1,21 @@
+unique_name: dim_affiliate
+object_type: dataset
+label: dim_affiliate
+description: Affiliate (market) dimension. PK affiliate_id.
+connection_id: con_amw-semantic-layer-poc-dev_common_mart
+table: dim_affiliate
+columns:
+- name: affiliate_id
+  data_type: long
+- name: affiliate_name
+  data_type: string
+- name: affiliate_full_name
+  data_type: string
+- name: default_iso_country_cd
+  data_type: string
+- name: default_iso_currency_cd
+  data_type: string
+- name: default_timezone
+  data_type: string
+- name: affiliate_amway_of_account_id
+  data_type: long

@@ -1,0 +1,9 @@
+unique_name: Average Order to Ship Hours
+object_type: metric
+label: Average Order to Ship Hours
+description: Average hours from order to shipment.
+calculation_method: average
+format: '#,##0.0'
+unrelated_dimensions_handling: repeat
+dataset: fct_shipment
+column: order_to_ship_hours

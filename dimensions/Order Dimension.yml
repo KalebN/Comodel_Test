@@ -1,0 +1,88 @@
+unique_name: Order Dimension
+object_type: dimension
+label: Order
+description: Order header. Every order fact joins here on order_key and reaches Account, Market and Date (order date) through it.
+type: standard
+hierarchies:
+- unique_name: Order Hierarchy
+  label: Order
+  folder: Attributes - Order
+  filter_empty: 'yes'
+  levels:
+  - unique_name: Order
+    secondary_attributes:
+    - unique_name: Order Status
+      label: Order Status
+      description: Current order status.
+      folder: Attributes - Order
+      dataset: qds_order
+      name_column: order_status
+      key_columns:
+      - order_status
+    - unique_name: Order Currency
+      label: Order Currency
+      description: Currency of the order amounts (JPY, KRW). No conversion.
+      folder: Attributes - Order
+      dataset: qds_order
+      name_column: currency_cd
+      key_columns:
+      - currency_cd
+    - unique_name: Sales Channel
+      label: Sales Channel
+      description: Sales channel code.
+      folder: Attributes - Order
+      dataset: qds_order
+      name_column: sales_channel_cd
+      key_columns:
+      - sales_channel_cd
+    - unique_name: Order Type
+      label: Order Type
+      description: Order type derived from the order's type flags in priority order (REGISTRATION, WHT_ORDER, RENEWAL_ORDER, REPLACEMENT_ORDER, REPAIR_ORDER, NORMAL_ORDER, DONATION_ORDER, SERVICE_ORDER, IMPERSONATION_ORDER, PREORDER, SUBSCRIPTION_ORDER, BACK_ORDER).
+      folder: Attributes - Order
+      dataset: qds_order
+      name_column: order_type
+      key_columns:
+      - order_type
+level_attributes:
+- unique_name: Order
+  label: Order
+  description: Order key (one member per order).
+  dataset: qds_order
+  is_unique_key: true
+  key_columns:
+  - order_key
+  name_column: order_key
+relationships:
+- unique_name: Order_to_Account
+  from:
+    dataset: qds_order
+    hierarchy: Order Hierarchy
+    level: Order
+    join_columns:
+    - account_key
+  to:
+    dimension: Account Dimension
+    level: Account Version
+  type: embedded
+- unique_name: Order_to_Market
+  from:
+    dataset: qds_order
+    hierarchy: Order Hierarchy
+    level: Order
+    join_columns:
+    - affiliate_id
+  to:
+    dimension: Market Dimension
+    level: Market
+  type: embedded
+- unique_name: Order_to_Date
+  from:
+    dataset: qds_order
+    hierarchy: Order Hierarchy
+    level: Order
+    join_columns:
+    - order_date
+  to:
+    dimension: Date_Dim
+    level: Date_Dim Level
+  type: embedded

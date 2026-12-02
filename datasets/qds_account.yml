@@ -1,0 +1,43 @@
+unique_name: qds_account
+object_type: dataset
+label: Account (SCD2 versions)
+description: All account versions plus an Unknown (-1) member; adds the current account type on every version.
+connection_id: con_amw-semantic-layer-poc-dev_order_mart
+sql: |
+  /* Labels: 'Unmatched' = the model could not link the record (the -1 member);
+     'Not Recorded' = the account exists but the source holds no value (UNK or blank). */
+  SELECT
+    a.account_key,
+    a.affiliate_id,
+    a.account_id,
+    CAST(a.account_id AS STRING) AS account_label,
+    COALESCE(a.account_type_cd, 'UNK') AS account_type_cd,
+    COALESCE(NULLIF(NULLIF(TRIM(a.account_type_desc), ''), 'UNK'), 'Not Recorded') AS account_type_desc,
+    COALESCE(NULLIF(NULLIF(TRIM(a.account_status_name), ''), 'UNK'), 'Not Recorded') AS account_status_name,
+    COALESCE(NULLIF(NULLIF(TRIM(a.business_nature_name), ''), 'UNK'), 'Not Recorded') AS business_nature_name,
+    COALESCE(NULLIF(NULLIF(TRIM(a.segment_name), ''), 'UNK'), 'Not Recorded') AS segment_name,
+    COALESCE(NULLIF(NULLIF(TRIM(MAX(IF(a.is_current, a.account_type_desc, NULL)) OVER (PARTITION BY a.affiliate_id, a.account_id)), ''), 'UNK'), 'Not Recorded') AS current_account_type_desc
+  FROM `amw-semantic-layer-poc-dev.account_mart.dim_account` a
+  UNION ALL
+  SELECT -1, -1, -1, 'Unmatched', '-1', 'Unmatched', 'Unmatched', 'Unmatched', 'Unmatched', 'Unmatched'
+columns:
+- name: account_key
+  data_type: long
+- name: affiliate_id
+  data_type: long
+- name: account_id
+  data_type: long
+- name: account_label
+  data_type: string
+- name: account_type_cd
+  data_type: string
+- name: account_type_desc
+  data_type: string
+- name: account_status_name
+  data_type: string
+- name: business_nature_name
+  data_type: string
+- name: segment_name
+  data_type: string
+- name: current_account_type_desc
+  data_type: string

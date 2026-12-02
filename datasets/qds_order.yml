@@ -1,0 +1,56 @@
+unique_name: qds_order
+object_type: dataset
+label: Order (account resolved)
+description: One row per order with the account version in effect at order time (SCD2 range join resolved here). Backs the Order dimension.
+connection_id: con_amw-semantic-layer-poc-dev_order_mart
+sql: |
+  SELECT
+    o.order_key,
+    SAFE_CAST(o.affiliate_cd AS INT64) AS affiliate_id,
+    o.order_date,
+    o.order_status,
+    o.currency_cd,
+    o.sales_channel_cd,
+    CASE
+      WHEN o.is_registration_order IS TRUE THEN 'REGISTRATION'
+      WHEN o.is_withholding_tax_order IS TRUE THEN 'WHT_ORDER'
+      WHEN o.is_renewal_order IS TRUE THEN 'RENEWAL_ORDER'
+      WHEN o.is_downgrade_order IS TRUE THEN 'RENEWAL_ORDER'
+      WHEN o.is_upgrade_order IS TRUE THEN 'RENEWAL_ORDER'
+      WHEN o.is_replacement_order IS TRUE THEN 'REPLACEMENT_ORDER'
+      WHEN o.is_repair_order IS TRUE THEN 'REPAIR_ORDER'
+      WHEN o.is_normal_order IS TRUE THEN 'NORMAL_ORDER'
+      WHEN o.is_donation_order IS TRUE THEN 'DONATION_ORDER'
+      WHEN o.is_service_order IS TRUE THEN 'SERVICE_ORDER'
+      WHEN o.is_impersonation_order IS TRUE THEN 'IMPERSONATION_ORDER'
+      WHEN o.is_pre_order IS TRUE THEN 'PREORDER'
+      WHEN o.is_subscription_order IS TRUE THEN 'SUBSCRIPTION_ORDER'
+      WHEN o.is_back_order IS TRUE THEN 'BACK_ORDER'
+      ELSE 'NORMAL_ORDER'
+    END AS order_type,
+    COALESCE(a.account_key, -1) AS account_key
+  FROM `amw-semantic-layer-poc-dev.order_mart.fct_order` o
+  LEFT JOIN `amw-semantic-layer-poc-dev.account_mart.dim_account` a
+    ON  a.affiliate_id = SAFE_CAST(o.affiliate_cd AS INT64)
+    AND a.account_id   = o.ordering_account_id
+    AND CAST(o.order_ts AS DATETIME) >= CAST(a.valid_from_ts AS DATETIME)
+    AND CAST(o.order_ts AS DATETIME) <  CAST(a.valid_to_ts AS DATETIME)
+  WHERE TRUE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY o.order_key ORDER BY a.valid_from_ts DESC) = 1
+columns:
+- name: order_key
+  data_type: string
+- name: affiliate_id
+  data_type: long
+- name: order_date
+  data_type: date
+- name: order_status
+  data_type: string
+- name: currency_cd
+  data_type: string
+- name: sales_channel_cd
+  data_type: string
+- name: order_type
+  data_type: string
+- name: account_key
+  data_type: long

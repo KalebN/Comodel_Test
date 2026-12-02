@@ -1,0 +1,13 @@
+unique_name: ABOs Eligible for Renewal
+object_type: metric
+label: ABOs Eligible for Renewal
+description: Active ABOs at the end of the performance year being renewed (August month end). Shows the last month of a longer period (quarter, year). Do not filter on this measure directly; filter on its rate or on dates instead.
+calculation_method: sum
+format: '#,##0'
+semi_additive:
+  position: last
+  relationships:
+  - renewal_date
+unrelated_dimensions_handling: repeat
+dataset: qds_renewal_monthly
+column: eligible_flag

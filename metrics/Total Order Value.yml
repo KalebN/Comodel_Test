@@ -1,0 +1,9 @@
+unique_name: Total Order Value
+object_type: metric
+label: Total Order Value
+description: 'Total order value. In local currency (yen for Japan, won for Korea): compare within a market, not across markets.'
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order
+column: total_order_value_amt

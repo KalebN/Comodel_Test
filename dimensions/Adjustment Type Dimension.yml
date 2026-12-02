@@ -1,0 +1,19 @@
+unique_name: Adjustment Type Dimension
+object_type: dimension
+label: Adjustment Type
+description: Adjustment type. Slices adjustment metrics only.
+is_degenerate: true
+hierarchies:
+- unique_name: Adjustment Type Dimension
+  label: Adjustment Type
+  folder: Attributes - Adjustment
+  levels:
+  - unique_name: Adjustment Type
+level_attributes:
+- unique_name: Adjustment Type
+  label: Adjustment Type
+  description: Adjustment type. Slices adjustment metrics only.
+  dataset: fct_adjustment
+  key_columns:
+  - adjustment_type
+  name_column: adjustment_type

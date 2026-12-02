@@ -1,0 +1,13 @@
+unique_name: ABOs Still Active
+object_type: metric
+label: ABOs Still Active
+description: Eligible ABOs that are still active ABO accounts at the end of the month (alternative renewal signal). Shows the last month of a longer period (quarter, year). Do not filter on this measure directly; filter on its rate or on dates instead.
+calculation_method: sum
+format: '#,##0'
+semi_additive:
+  position: last
+  relationships:
+  - renewal_date
+unrelated_dimensions_handling: repeat
+dataset: qds_renewal_monthly
+column: active_flag

@@ -1,0 +1,13 @@
+unique_name: Repeat Buyers
+object_type: metric
+label: Repeat Buyers
+description: Accounts that bought in 2 or more of the last 3 months (reporting month + prior 2). Shows the last month of a longer period (quarter, year). Do not filter on this measure directly; filter on its rate or on dates instead.
+calculation_method: sum
+format: '#,##0'
+semi_additive:
+  position: last
+  relationships:
+  - repeat_buyer_date
+unrelated_dimensions_handling: repeat
+dataset: qds_repeat_buyer_monthly
+column: repeat_buyer_flag

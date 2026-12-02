@@ -1,0 +1,19 @@
+unique_name: Payment Method Dimension
+object_type: dimension
+label: Payment Method
+description: Payment method code. Slices payment metrics only.
+is_degenerate: true
+hierarchies:
+- unique_name: Payment Method Dimension
+  label: Payment Method
+  folder: Attributes - Payment
+  levels:
+  - unique_name: Payment Method
+level_attributes:
+- unique_name: Payment Method
+  label: Payment Method
+  description: Payment method code. Slices payment metrics only.
+  dataset: fct_payment
+  key_columns:
+  - payment_method_cd
+  name_column: payment_method_cd

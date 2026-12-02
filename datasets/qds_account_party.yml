@@ -1,0 +1,30 @@
+unique_name: qds_account_party
+object_type: dataset
+label: Account-Party Bridge
+description: Many-to-many bridge between accounts and parties (people). One row per active account-party link, so a joint account has one row per holder. Accounts with no link map to the Unknown (-1) party.
+connection_id: con_amw-semantic-layer-poc-dev_order_mart
+sql: |
+  WITH links AS (   /* active account-party links; joint accounts have 2+ rows */
+    SELECT DISTINCT b.affiliate_id, b.account_id, SAFE_CAST(b.ssr_party_id AS INT64) AS party_id
+    FROM `amw-semantic-layer-poc-dev.account_mart.bridge_account_party` b
+    JOIN `amw-semantic-layer-poc-dev.account_mart.dim_party` p
+      ON p.ssr_party_id = b.ssr_party_id AND p.is_current
+    WHERE NOT COALESCE(b.is_deleted_link, FALSE) AND b.affiliate_id > 0 AND b.account_id > 0
+  ),
+  accts AS (   /* every account, so accounts with no party link still roll up (to Unknown) */
+    SELECT DISTINCT affiliate_id, account_id
+    FROM `amw-semantic-layer-poc-dev.account_mart.dim_account`
+    WHERE affiliate_id > 0 AND account_id > 0
+  )
+  SELECT a.affiliate_id, a.account_id, COALESCE(l.party_id, -1) AS party_id
+  FROM accts a
+  LEFT JOIN links l ON l.affiliate_id = a.affiliate_id AND l.account_id = a.account_id
+  UNION ALL
+  SELECT -1, -1, -1
+columns:
+- name: affiliate_id
+  data_type: long
+- name: account_id
+  data_type: long
+- name: party_id
+  data_type: long

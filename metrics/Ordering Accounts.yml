@@ -1,0 +1,9 @@
+unique_name: Ordering Accounts
+object_type: metric
+label: Ordering Accounts
+description: Distinct accounts that placed orders in the period.
+calculation_method: count distinct
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order
+column: buyer_account_key

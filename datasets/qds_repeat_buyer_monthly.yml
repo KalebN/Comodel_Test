@@ -1,0 +1,67 @@
+unique_name: qds_repeat_buyer_monthly
+object_type: dataset
+label: Repeat Buyer Monthly
+description: 'Account x reporting month: buyer months in the rolling 3-month window (reporting month + prior 2), with the account version at month end from the monthly snapshot.'
+connection_id: con_amw-semantic-layer-poc-dev_order_mart
+sql: |
+  WITH buys AS (
+    SELECT DISTINCT
+      SAFE_CAST(o.affiliate_cd AS INT64) AS affiliate_id,
+      o.ordering_account_id              AS account_id,
+      DATE_TRUNC(o.order_date, MONTH)    AS buy_month
+    FROM `amw-semantic-layer-poc-dev.order_mart.fct_order` o
+    WHERE o.ordering_account_id IS NOT NULL
+  ),
+  bounds AS (SELECT MAX(buy_month) AS max_month FROM buys),
+  starts AS (   /* first month of order data per market */
+    SELECT affiliate_id, MIN(buy_month) AS min_month FROM buys GROUP BY 1
+  ),
+  win AS (
+    SELECT b.affiliate_id, b.account_id, b.buy_month,
+           DATE_ADD(b.buy_month, INTERVAL k MONTH) AS report_month
+    FROM buys b, UNNEST([0, 1, 2]) AS k
+  ),
+  agg AS (
+    SELECT w.affiliate_id, w.account_id, w.report_month,
+           COUNT(DISTINCT w.buy_month)                 AS buyer_months_3m,
+           MAX(IF(w.buy_month = w.report_month, 1, 0)) AS buyer_flag
+    FROM win w CROSS JOIN bounds
+    WHERE w.report_month <= bounds.max_month
+    GROUP BY 1, 2, 3
+  )
+  SELECT
+    g.affiliate_id,
+    g.account_id,
+    g.report_month                   AS month_date,
+    g.buyer_months_3m,
+    g.buyer_flag,
+    /* NULL for the first two months of a market's order data: the 3-month window is incomplete */
+    IF(g.report_month >= DATE_ADD(st.min_month, INTERVAL 2 MONTH),
+       IF(g.buyer_months_3m >= 2, 1, 0), NULL) AS repeat_buyer_flag,
+    IF(g.report_month >= DATE_ADD(st.min_month, INTERVAL 2 MONTH), 1, NULL) AS active_3m_flag,
+    COALESCE(s.account_key, -1)      AS account_key
+  FROM agg g
+  JOIN starts st ON st.affiliate_id = g.affiliate_id
+  LEFT JOIN `amw-semantic-layer-poc-dev.account_mart.dim_account_monthly_snapshot` s
+    ON  s.affiliate_id = g.affiliate_id
+    AND s.account_id   = g.account_id
+    AND s.snapshot_month_key = EXTRACT(YEAR FROM g.report_month) * 100 + EXTRACT(MONTH FROM g.report_month)
+  WHERE TRUE
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY g.affiliate_id, g.account_id, g.report_month ORDER BY s.valid_from_ts DESC) = 1
+columns:
+- name: affiliate_id
+  data_type: long
+- name: account_id
+  data_type: long
+- name: month_date
+  data_type: date
+- name: buyer_months_3m
+  data_type: long
+- name: buyer_flag
+  data_type: long
+- name: repeat_buyer_flag
+  data_type: long
+- name: active_3m_flag
+  data_type: long
+- name: account_key
+  data_type: long

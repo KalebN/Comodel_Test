@@ -1,0 +1,9 @@
+unique_name: Payment Value Amount
+object_type: metric
+label: Payment Value Amount
+description: 'Payment value; slice by Payment Method. Includes refund records until transaction types are confirmed. In local currency (yen for Japan, won for Korea): compare within a market, not across markets.'
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_payment
+column: payment_value_amt

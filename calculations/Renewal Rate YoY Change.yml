@@ -1,0 +1,10 @@
+unique_name: Renewal Rate YoY Change
+object_type: metric_calc
+label: Renewal Rate YoY Change
+description: Renewal Rate minus Renewal Rate LY, in percentage points (e.g. 1.5% = up 1.5 points). Empty when either year has no data. Use one calendar (calendar or fiscal) per query.
+format: percent
+expression: |-
+  CASE
+    WHEN ISEMPTY([Measures].[Renewal Rate]) OR ISEMPTY([Measures].[Renewal Rate LY]) THEN NULL
+    ELSE [Measures].[Renewal Rate] - [Measures].[Renewal Rate LY]
+  END

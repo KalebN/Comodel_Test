@@ -1,0 +1,138 @@
+unique_name: Date_Dim
+object_type: dimension
+label: Date Dimension
+description: 'Calendar from dates_mart.dim_date: calendar Year > Quarter > Month > Date, and performance (fiscal, Sep-Aug, named by the year it ends in) Year > Quarter > Month > Date. Use one calendar per query.'
+type: time
+hierarchies:
+- unique_name: Date_Dim_Hierarchy
+  label: Calendar
+  description: Calendar Year > Quarter > Month > Date.
+  folder: Date Dimension
+  filter_empty: 'yes'
+  levels:
+  - unique_name: year
+  - unique_name: quarter
+    parallel_periods:
+    - key_columns:
+      - prior_year
+      - quarter
+      level: year
+    secondary_attributes:
+    - unique_name: quarter_of_year
+      label: Quarter of Year
+      description: Calendar quarter number (1-4), across years.
+      folder: Date Dimension
+      dataset: dim_date
+      name_column: quarter
+      key_columns:
+      - quarter
+      sort_column: quarter
+  - unique_name: month
+    parallel_periods:
+    - key_columns:
+      - prior_mo_yr_key_no
+      level: year
+    secondary_attributes:
+    - unique_name: month_of_year
+      label: Month of Year
+      description: Calendar month number (1-12), across years.
+      folder: Date Dimension
+      dataset: dim_date
+      name_column: month
+      key_columns:
+      - month
+      sort_column: month
+  - unique_name: Date_Dim Level
+- unique_name: Fiscal_Hierarchy
+  label: Fiscal (Performance Year)
+  description: 'Performance (fiscal) year Sep-Aug, named by the year it ends in: FY > Quarter > Month > Date.'
+  folder: Date Dimension
+  filter_empty: 'yes'
+  levels:
+  - unique_name: fiscal_year
+  - unique_name: fiscal_quarter
+    parallel_periods:
+    - key_columns:
+      - prior_fiscal_year
+      - fiscal_qtr
+      level: fiscal_year
+    secondary_attributes:
+    - unique_name: fiscal_quarter_of_year
+      label: Fiscal Quarter of Year
+      description: Fiscal quarter number (1-4; Q1 = Sep-Nov), across years.
+      folder: Date Dimension
+      dataset: dim_date
+      name_column: fiscal_qtr
+      key_columns:
+      - fiscal_qtr
+      sort_column: fiscal_qtr
+  - unique_name: fiscal_month
+    parallel_periods:
+    - key_columns:
+      - prior_fiscal_year
+      - fiscal_month
+      level: fiscal_year
+  - unique_name: Date_Dim Level
+level_attributes:
+- unique_name: Date_Dim Level
+  label: Date
+  description: Calendar date.
+  dataset: dim_date
+  is_unique_key: true
+  key_columns:
+  - full_date
+  name_column: full_date
+  time_unit: day
+- unique_name: month
+  label: Month
+  description: Calendar month (YYYY-MM).
+  dataset: dim_date
+  key_columns:
+  - mo_yr_key_no
+  name_column: month_label
+  sort_column: mo_yr_key_no
+  time_unit: month
+- unique_name: quarter
+  label: Quarter
+  description: Calendar quarter (YYYY Qn).
+  dataset: dim_date
+  key_columns:
+  - year
+  - quarter
+  name_column: quarter_name
+  time_unit: quarter
+- unique_name: year
+  label: Year
+  description: Calendar year.
+  dataset: dim_date
+  key_columns:
+  - year
+  name_column: year
+  time_unit: year
+- unique_name: fiscal_year
+  label: Fiscal Year
+  description: Performance (fiscal) year Sep-Aug, named by the year it ends in (FY 2026 = Sep 2025 - Aug 2026).
+  dataset: dim_date
+  key_columns:
+  - fiscal_year
+  name_column: fiscal_year_name
+  sort_column: fiscal_year
+  time_unit: year
+- unique_name: fiscal_month
+  label: Fiscal Month
+  description: Fiscal month, e.g. FY 2026 M01 (Sep).
+  dataset: dim_date
+  key_columns:
+  - fiscal_year
+  - fiscal_month
+  name_column: fiscal_month_label
+  time_unit: month
+- unique_name: fiscal_quarter
+  label: Fiscal Quarter
+  description: Fiscal quarter, e.g. FY 2026 Q1 (Sep-Nov).
+  dataset: dim_date
+  key_columns:
+  - fiscal_year
+  - fiscal_qtr
+  name_column: fiscal_quarter_label
+  time_unit: quarter

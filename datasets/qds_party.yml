@@ -1,0 +1,78 @@
+unique_name: qds_party
+object_type: dataset
+label: Party (current attributes)
+description: 'One row per party with current, non-identifying attributes: type, gender, age band, marital status, nationality, home region and city. No names, contact details or street addresses. Includes an Unknown (-1) member.'
+connection_id: con_amw-semantic-layer-poc-dev_order_mart
+sql: |
+  /* Labels: 'Unmatched' = no party could be linked (the -1 member, e.g. accounts with no party link);
+     'Not Recorded' = the party exists but the source holds no value (UNK or blank). */
+  WITH p AS (   /* current version of each party */
+    SELECT SAFE_CAST(ssr_party_id AS INT64) AS party_id,
+           party_type_desc, gender_desc, date_of_birth, is_date_of_birth_known,
+           marital_status_desc, nationality_country_name
+    FROM `amw-semantic-layer-poc-dev.account_mart.dim_party`
+    WHERE is_current
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY ssr_party_id ORDER BY valid_from_ts DESC) = 1
+  ),
+  addr AS (   /* one current, active address per party: primary first, then preferred */
+    SELECT SAFE_CAST(ssr_party_id AS INT64) AS party_id, country_code, state_cd, city_name
+    FROM `amw-semantic-layer-poc-dev.account_mart.dim_party_address`
+    WHERE is_current AND is_active
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY ssr_party_id
+            ORDER BY IF(is_primary, 0, 1), IF(is_preferred, 0, 1), valid_from_ts DESC) = 1
+  ),
+  ages AS (
+    SELECT p.*,
+           IF(COALESCE(p.is_date_of_birth_known, FALSE) AND p.date_of_birth IS NOT NULL,
+              DATE_DIFF(CURRENT_DATE(), p.date_of_birth, YEAR)
+                - IF(FORMAT_DATE('%m%d', CURRENT_DATE()) < FORMAT_DATE('%m%d', p.date_of_birth), 1, 0),
+              NULL) AS age
+    FROM p
+  )
+  SELECT
+    g.party_id,
+    COALESCE(NULLIF(NULLIF(TRIM(g.party_type_desc), ''), 'UNK'), 'Not Recorded')          AS party_type,
+    COALESCE(NULLIF(NULLIF(TRIM(g.gender_desc), ''), 'UNK'), 'Not Recorded')              AS gender,
+    CASE WHEN g.age IS NULL OR g.age < 0 OR g.age > 110 THEN 'Not Recorded'
+         WHEN g.age < 20 THEN 'Under 20'
+         WHEN g.age < 30 THEN '20-29'
+         WHEN g.age < 40 THEN '30-39'
+         WHEN g.age < 50 THEN '40-49'
+         WHEN g.age < 60 THEN '50-59'
+         WHEN g.age < 70 THEN '60-69'
+         ELSE '70+' END                             AS age_band,
+    CASE WHEN g.age IS NULL OR g.age < 0 OR g.age > 110 THEN 99
+         WHEN g.age < 20 THEN 1 WHEN g.age < 30 THEN 2 WHEN g.age < 40 THEN 3
+         WHEN g.age < 50 THEN 4 WHEN g.age < 60 THEN 5 WHEN g.age < 70 THEN 6
+         ELSE 7 END                                 AS age_band_sort,
+    COALESCE(NULLIF(NULLIF(TRIM(g.marital_status_desc), ''), 'UNK'), 'Not Recorded')      AS marital_status,
+    COALESCE(NULLIF(NULLIF(TRIM(g.nationality_country_name), ''), 'UNK'), 'Not Recorded') AS nationality,
+    COALESCE(NULLIF(NULLIF(TRIM(a.country_code), ''), 'UNK'), 'Not Recorded')                 AS address_country,
+    COALESCE(NULLIF(NULLIF(TRIM(a.state_cd), ''), 'UNK'), 'Not Recorded')                 AS region,
+    COALESCE(NULLIF(NULLIF(TRIM(a.city_name), ''), 'UNK'), 'Not Recorded')                AS city
+  FROM ages g
+  LEFT JOIN addr a ON a.party_id = g.party_id
+  WHERE g.party_id IS NOT NULL
+  UNION ALL
+  SELECT -1, 'Unmatched', 'Unmatched', 'Unmatched', 100, 'Unmatched', 'Unmatched', 'Unmatched', 'Unmatched', 'Unmatched'
+columns:
+- name: party_id
+  data_type: long
+- name: party_type
+  data_type: string
+- name: gender
+  data_type: string
+- name: age_band
+  data_type: string
+- name: age_band_sort
+  data_type: long
+- name: marital_status
+  data_type: string
+- name: nationality
+  data_type: string
+- name: address_country
+  data_type: string
+- name: region
+  data_type: string
+- name: city
+  data_type: string

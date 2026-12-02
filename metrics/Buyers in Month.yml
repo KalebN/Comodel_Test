@@ -1,0 +1,13 @@
+unique_name: Buyers in Month
+object_type: metric
+label: Buyers in Month
+description: Accounts with an order in the reporting month. Shows the last month of a longer period (quarter, year). Do not filter on this measure directly; filter on its rate or on dates instead.
+calculation_method: sum
+format: '#,##0'
+semi_additive:
+  position: last
+  relationships:
+  - repeat_buyer_date
+unrelated_dimensions_handling: repeat
+dataset: qds_repeat_buyer_monthly
+column: buyer_flag

@@ -1,0 +1,9 @@
+unique_name: Total PV
+object_type: metric
+label: Total PV
+description: Total point value of orders.
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order
+column: total_pv_amt

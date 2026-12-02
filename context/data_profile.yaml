@@ -1,0 +1,509 @@
+profile_notes: 'PARTIAL profile. Built from warehouse table metadata plus aggregate queries through the deployed semantic layer; no raw column
+  scans were run, so distinct/null counts are given only where verified. is_unique flags come from documented primary keys. Do not infer is_unique_key
+  from missing distinct counts (Rule 16: omit when unknown).'
+tables:
+- name: fct_order
+  schema: order_mart
+  row_count: 122890734
+  declared_primary_key:
+  - order_key
+  declared_foreign_keys:
+  - columns:
+    - affiliate_cd
+    references:
+      table: dim_affiliate
+      columns:
+      - affiliate_id
+    note: SAFE_CAST(affiliate_cd AS INT64)
+  - columns:
+    - order_date
+    references:
+      table: dim_date
+      columns:
+      - full_date
+  columns:
+  - name: order_key
+    type: STRING
+    distinct_count: 122890734
+    null_count: 0
+    is_unique: true
+    likely_role: primary_key
+  - name: affiliate_cd
+    type: STRING
+    distinct_count: 2
+    null_count: 0
+    likely_role: foreign_key
+    top_values:
+    - value: '180'
+      pct: 58.25
+    - value: '070'
+      pct: 41.75
+  - name: ordering_account_id
+    type: INT64
+    likely_role: foreign_key
+    note: with affiliate_cd identifies the buying account; ~1.18M distinct (Japan) + ~2.71M (Korea)
+  - name: order_date
+    type: DATE
+    likely_role: date_dimension
+    min: 2018-12 (first month of data)
+    max: current (loaded daily; 2026-12 partial at profiling time)
+    granularity: daily
+  - name: order_ts
+    type: DATETIME
+    likely_role: date_dimension
+    note: used for the SCD2 point-in-time join
+  - name: order_status
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: currency_cd
+    type: STRING
+    likely_role: low_cardinality_attribute
+    top_values:
+    - value: KRW
+      pct: 58.25
+    - value: JPY
+      pct: 41.75
+  - name: sales_channel_cd
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: total_order_value_amt
+    type: NUMERIC
+    likely_role: measure
+  - name: gross_price_amt
+    type: NUMERIC
+    likely_role: measure
+  - name: discount_amt
+    type: NUMERIC
+    likely_role: measure
+  - name: refund_amt
+    type: NUMERIC
+    likely_role: measure
+  - name: total_pv_amt
+    type: NUMERIC
+    likely_role: measure
+  - name: total_bv_amt
+    type: NUMERIC
+    likely_role: measure
+  derived_value_profiles:
+    order_type (CASE in use case 3.4):
+      Japan:
+        NORMAL_ORDER: 30400153
+        SUBSCRIPTION_ORDER: 15404459
+        RENEWAL_ORDER: 3607182
+        DONATION_ORDER: 1054804
+        BACK_ORDER: 672593
+        REPLACEMENT_ORDER: 164181
+      Korea:
+        NORMAL_ORDER: 52119350
+        SUBSCRIPTION_ORDER: 19004926
+        BACK_ORDER: 411959
+        REPLACEMENT_ORDER: 51127
+    account_type_at_order_time (orders):
+      Japan:
+        Amway Business: 47715651
+        Member: 3573410
+        Customer: 14311
+      Korea:
+        Amway Business: 70367060
+        ProvisionalABO: 975006
+        Customer: 207280
+        Not Recorded: 27639
+        Member: 9174
+        Unmatched: 1203
+- name: fct_order_lines
+  schema: order_mart
+  declared_primary_key:
+  - order_line_key
+  declared_foreign_keys:
+  - columns:
+    - order_key
+    references:
+      table: fct_order
+      columns:
+      - order_key
+  columns:
+  - name: order_line_key
+    type: STRING
+    is_unique: true
+    likely_role: primary_key
+  - name: order_key
+    type: STRING
+    likely_role: foreign_key
+  - name: ordered_qty
+    type: INT64
+    likely_role: measure
+  - name: shipped_qty
+    type: INT64
+    likely_role: measure
+  - name: cancelled_qty
+    type: INT64
+    likely_role: measure
+- name: fct_adjustment
+  schema: order_mart
+  declared_primary_key:
+  - adjustment_key
+  declared_foreign_keys:
+  - columns:
+    - order_key
+    references:
+      table: fct_order
+      columns:
+      - order_key
+  columns:
+  - name: adjustment_key
+    type: STRING
+    is_unique: true
+    likely_role: primary_key
+  - name: order_key
+    type: STRING
+    likely_role: foreign_key
+  - name: adjustment_type
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: discount_amt
+    type: NUMERIC
+    likely_role: measure
+- name: fct_payment
+  schema: order_mart
+  declared_primary_key:
+  - payment_key
+  declared_foreign_keys:
+  - columns:
+    - order_key
+    references:
+      table: fct_order
+      columns:
+      - order_key
+  columns:
+  - name: payment_key
+    type: STRING
+    is_unique: true
+    likely_role: primary_key
+  - name: order_key
+    type: STRING
+    likely_role: foreign_key
+  - name: payment_method_cd
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: payment_value_amt
+    type: NUMERIC
+    likely_role: measure
+- name: fct_shipment
+  schema: order_mart
+  declared_primary_key:
+  - shipment_key
+  declared_foreign_keys:
+  - columns:
+    - order_key
+    references:
+      table: fct_order
+      columns:
+      - order_key
+  columns:
+  - name: shipment_key
+    type: STRING
+    is_unique: true
+    likely_role: primary_key
+  - name: order_key
+    type: STRING
+    likely_role: foreign_key
+  - name: fulfilled_qty
+    type: NUMERIC
+    likely_role: measure
+  - name: order_to_ship_hours
+    type: NUMERIC
+    likely_role: measure
+    note: average, not additive
+- name: dim_affiliate
+  schema: common_mart
+  declared_primary_key:
+  - affiliate_id
+  columns:
+  - name: affiliate_id
+    type: INT64
+    is_unique: true
+    likely_role: primary_key
+    sample_values:
+    - 70
+    - 180
+  - name: affiliate_name
+    type: STRING
+    likely_role: low_cardinality_attribute
+    sample_values:
+    - Japan
+    - Korea
+    - United Kingdom
+    - Switzerland
+    - South Africa
+  - name: affiliate_full_name
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: default_iso_currency_cd
+    type: STRING
+    likely_role: low_cardinality_attribute
+- name: dim_date
+  schema: dates_mart
+  declared_primary_key:
+  - full_date
+  columns:
+  - name: full_date
+    type: DATE
+    is_unique: true
+    likely_role: primary_key
+    min: '1900-01-01'
+    max: '2101-12-31'
+    granularity: daily
+  - name: year
+    type: INT64
+    likely_role: low_cardinality_attribute
+  - name: quarter
+    type: INT64
+    likely_role: low_cardinality_attribute
+    note: 1-4, repeats across years
+  - name: mo_yr_key_no
+    type: INT64
+    likely_role: low_cardinality_attribute
+    note: YYYYMM, unique per month
+  - name: month
+    type: INT64
+    note: 1-12, repeats across years
+  - name: fiscal_year
+    type: INT64
+    note: named by the year it ends in (Sep-Aug)
+  - name: fiscal_qtr
+    type: STRING
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    note: '''1''-''4'', Q1 = Sep-Nov'
+  - name: fiscal_month
+    type: INT64
+    note: 1 = September
+- name: dim_account
+  schema: account_mart
+  declared_primary_key:
+  - account_key
+  note: 'SCD2: one row per account version; natural key affiliate_id+account_id+valid_from_ts'
+  columns:
+  - name: account_key
+    type: INT64
+    is_unique: true
+    likely_role: primary_key
+  - name: affiliate_id
+    type: INT64
+    likely_role: foreign_key
+  - name: account_id
+    type: INT64
+    note: not unique across affiliates
+  - name: valid_from_ts
+    type: DATETIME
+    likely_role: date_dimension
+  - name: valid_to_ts
+    type: DATETIME
+    likely_role: date_dimension
+    max: '9999-12-31 23:59:59'
+  - name: is_current
+    type: BOOL
+  - name: account_type_cd
+    type: STRING
+    likely_role: low_cardinality_attribute
+    sample_values:
+    - I
+    - M
+    - C
+    - P
+    - UNK
+    note: I = Amway Business (ABO, verified); P = ProvisionalABO; M = Member; C = Customer
+  - name: account_type_desc
+    type: STRING
+    likely_role: low_cardinality_attribute
+    sample_values:
+    - Amway Business
+    - Member
+    - Customer
+    - ProvisionalABO
+    - UNK
+  - name: account_status_name
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: is_active
+    type: BOOL
+  - name: business_nature_name
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: segment_name
+    type: STRING
+    likely_role: low_cardinality_attribute
+  - name: primary_name
+    type: STRING
+    note: PII - exclude
+- name: dim_account_monthly_snapshot
+  schema: account_mart
+  note: one row per account per month end; carries account_key of the version in effect
+  columns:
+  - name: snapshot_month_key
+    type: INT64
+    note: YYYYMM
+  - name: snapshot_date
+    type: DATE
+    note: last day of month
+  - name: account_key
+    type: INT64
+    likely_role: foreign_key
+  - name: account_type_cd
+    type: STRING
+  - name: is_active
+    type: BOOL
+- name: fct_account_contract
+  schema: account_mart
+  declared_primary_key:
+  - contract_key
+  columns:
+  - name: contract_key
+    type: INT64
+    is_unique: true
+    likely_role: primary_key
+  - name: contract_type_cd
+    type: STRING
+    sample_values:
+    - REGISTRATION
+    - RENEWAL
+    - AUTO_RENEWAL
+    - OTHER
+  - name: signed_date
+    type: DATE
+    note: 1900-01-01 = missing
+  - name: accepted_date
+    type: DATE
+    note: 1900-01-01 = missing
+  - name: end_date
+    type: DATE
+  coverage_note: RENEWAL/AUTO_RENEWAL contracts exist for Korea from the Aug-2019 cohort and for Japan essentially from FY 2023 (FY 2022 partial,
+    ~4%).
+- name: bridge_account_party
+  schema: account_mart
+  declared_primary_key:
+  - affiliate_id
+  - account_id
+  - ssr_party_id
+  columns:
+  - name: ssr_party_id
+    type: NUMERIC
+    likely_role: foreign_key
+  - name: is_deleted_link
+    type: BOOL
+  - name: is_primary_party
+    type: BOOL
+  note: 'joint accounts: in FY 2026 about 52K of 514K Japan ordering accounts and 15K of 665K Korea accounts have 2+ parties'
+- name: dim_party
+  schema: account_mart
+  declared_primary_key:
+  - party_key
+  note: SCD2; use is_current row per ssr_party_id
+  columns:
+  - name: party_type_desc
+    type: STRING
+    sample_values:
+    - Person
+    - Organization
+    - UNK
+  - name: gender_desc
+    type: STRING
+    note: all UNK in this environment
+  - name: date_of_birth
+    type: DATE
+    note: privacy-shifted; is_date_of_birth_known flags real dates
+  - name: marital_status_desc
+    type: STRING
+  - name: nationality_country_name
+    type: STRING
+  - name: ethnicity_desc
+    type: STRING
+    note: sensitive - exclude
+- name: dim_party_address
+  schema: account_mart
+  declared_primary_key:
+  - ssr_party_id
+  - comm_usg_typ_cd
+  - valid_from_ts
+  columns:
+  - name: country_code
+    type: STRING
+  - name: state_cd
+    type: STRING
+  - name: city_name
+    type: STRING
+    note: masked token in this environment
+  - name: address_line_1
+    type: STRING
+    note: PII - exclude
+  - name: postal_code
+    type: STRING
+    note: PII - exclude
+  - name: latitude
+    type: STRING
+    note: PII - exclude
+inferred_relationships:
+- parent:
+    table: fct_order
+    columns:
+    - order_key
+  child:
+    table: fct_order_lines
+    columns:
+    - order_key
+  cardinality: 1:N
+- parent:
+    table: fct_order
+    columns:
+    - order_key
+  child:
+    table: fct_payment
+    columns:
+    - order_key
+  cardinality: 1:N
+- parent:
+    table: fct_order
+    columns:
+    - order_key
+  child:
+    table: fct_shipment
+    columns:
+    - order_key
+  cardinality: 1:N
+- parent:
+    table: fct_order
+    columns:
+    - order_key
+  child:
+    table: fct_adjustment
+    columns:
+    - order_key
+  cardinality: 1:N
+- parent:
+    table: dim_account
+    columns:
+    - affiliate_id
+    - account_id
+    - valid_from_ts..valid_to_ts
+  child:
+    table: fct_order
+    columns:
+    - affiliate_cd
+    - ordering_account_id
+    - order_ts
+  cardinality: 1:N
+  match_rate: 0.99999
+  note: range join; 1,203 of 122.9M orders unmatched
+- parent:
+    table: dim_affiliate
+    columns:
+    - affiliate_id
+  child:
+    table: fct_order
+    columns:
+    - affiliate_cd
+  cardinality: 1:N
+  match_rate: 1.0

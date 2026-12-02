@@ -1,0 +1,9 @@
+unique_name: Adjustment Discount Amount
+object_type: metric
+label: Adjustment Discount Amount
+description: 'Discount amount from adjustments; slice by Adjustment Type. In local currency (yen for Japan, won for Korea): compare within a market, not across markets.'
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_adjustment
+column: discount_amt

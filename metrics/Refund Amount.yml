@@ -1,0 +1,9 @@
+unique_name: Refund Amount
+object_type: metric
+label: Refund Amount
+description: 'Refunds on orders (header total). In local currency (yen for Japan, won for Korea): compare within a market, not across markets.'
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order
+column: refund_amt

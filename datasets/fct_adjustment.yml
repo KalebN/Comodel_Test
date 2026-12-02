@@ -1,0 +1,81 @@
+unique_name: fct_adjustment
+object_type: dataset
+label: fct_adjustment
+description: Order adjustment fact (line- or order-level promotions/discounts); joins Order Dimension on order_key.
+connection_id: con_amw-semantic-layer-poc-dev_order_mart
+table: fct_adjustment
+columns:
+- name: entity_version
+  data_type: long
+- name: source_system_cd
+  data_type: string
+- name: order_key
+  data_type: string
+- name: affiliate_cd
+  data_type: string
+- name: country_cd
+  data_type: string
+- name: sales_order_id
+  data_type: string
+- name: order_date
+  data_type: date
+- name: order_date_key
+  data_type: long
+- name: adjustment_key
+  data_type: string
+- name: order_line_id
+  data_type: long
+- name: order_line_key
+  data_type: string
+- name: adjustment_seq
+  data_type: long
+- name: adjustment_level
+  data_type: string
+- name: item_number
+  data_type: string
+- name: currency_cd
+  data_type: string
+- name: adjustment_code
+  data_type: string
+- name: adjustment_description
+  data_type: string
+- name: adjustment_type
+  data_type: string
+- name: serialized_adjustment_id
+  data_type: string
+- name: coupon_source
+  data_type: string
+- name: is_order_prorated
+  data_type: boolean
+- name: is_excluded_from_display
+  data_type: boolean
+- name: is_free_item_promotion
+  data_type: boolean
+- name: applied_qty
+  data_type: long
+- name: discount_amt
+  data_type: double
+- name: discount_tax_amt
+  data_type: double
+- name: discount_price_amt
+  data_type: double
+- name: bv_adjustment_amt
+  data_type: double
+- name: pv_adjustment_amt
+  data_type: double
+- name: fee_adjustment_amt
+  data_type: double
+- name: member_point_adjustment_amt
+  data_type: double
+- name: event_ingested_ts
+  data_type: datetime
+- name: tax_rate_pct
+  data_type: double
+- name: tax_detail_count
+  data_type: long
+- name: last_source_event_id
+  data_type: string
+- name: last_event_type
+  data_type: string
+- name: last_source_ts
+  data_type: datetime

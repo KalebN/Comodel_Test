@@ -1,0 +1,9 @@
+unique_name: Total BV
+object_type: metric
+label: Total BV
+description: Total business volume of orders.
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order
+column: total_bv_amt

@@ -1,0 +1,14 @@
+unique_name: Repeat Buyer Rate LY
+object_type: metric_calc
+label: Repeat Buyer Rate LY
+description: Repeat Buyer Rate for the same period one year earlier (Repeat Buyers / Active Buyers 3M, both a year back). Uses the fiscal year when a fiscal level is in the query, otherwise the calendar year; empty when there is no prior-year data. Use one calendar (calendar or fiscal) per query.
+format: percent
+expression: |-
+  CASE
+    WHEN ISEMPTY([Measures].[Repeat Buyers]) OR ISEMPTY([Measures].[Active Buyers 3M]) THEN NULL
+    WHEN NOT ISEMPTY((ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[Repeat Buyers]))
+      THEN (ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[Repeat Buyers]) / (ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[Active Buyers 3M])
+    WHEN NOT ISEMPTY((ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[Repeat Buyers]))
+      THEN (ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[Repeat Buyers]) / (ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[Active Buyers 3M])
+    ELSE NULL
+  END

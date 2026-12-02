@@ -1,0 +1,38 @@
+unique_name: Account Party Bridge
+object_type: dimension
+label: Account Party Bridge
+description: Hidden many-to-many bridge from Account to Party. Modeling utility, not for reporting.
+type: standard
+hierarchies:
+- unique_name: Account Party Bridge Hierarchy
+  label: Account Party Bridge
+  description: Hidden bridge hierarchy carrying the many-to-many join between accounts and parties. Not for reporting.
+  folder: Attributes - Party
+  filter_empty: 'yes'
+  is_hidden: true
+  levels:
+  - unique_name: Account Party Bridge Key
+    is_hidden: true
+level_attributes:
+- unique_name: Account Party Bridge Key
+  label: Account Party Bridge Key
+  description: Hidden bridge key (market + account number). Not for reporting.
+  dataset: qds_account_party
+  is_hidden: true
+  key_columns:
+  - affiliate_id
+  - account_id
+  name_column: account_id
+relationships:
+- unique_name: Bridge_to_Party
+  from:
+    dataset: qds_account_party
+    hierarchy: Account Party Bridge Hierarchy
+    level: Account Party Bridge Key
+    join_columns:
+    - party_id
+  to:
+    dimension: Party Dimension
+    level: Party
+  m2m: true
+  type: embedded

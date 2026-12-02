@@ -1,0 +1,134 @@
+erDiagram
+    dim_affiliate ||--o{ fct_order : "affiliate_id = SAFE_CAST(affiliate_cd AS INT64)"
+    fct_order ||--o{ fct_order_lines : order_key
+    fct_order ||--o{ fct_adjustment : order_key
+    fct_order ||--o{ fct_payment : order_key
+    fct_order ||--o{ fct_shipment : order_key
+    dim_date ||--o{ fct_order : "full_date = order_date"
+    dim_account ||--o{ fct_order : "affiliate_id, account_id = ordering_account_id AND order_ts in [valid_from_ts, valid_to_ts) (SCD2 range join)"
+    dim_account ||--o{ dim_account_monthly_snapshot : "affiliate_id, account_id (version in effect at month end; account_key)"
+    dim_account ||--o{ fct_account_contract : "affiliate_id, account_id"
+    dim_account }o--o{ bridge_account_party : "affiliate_id, account_id (joint accounts: many parties)"
+    bridge_account_party }o--|| dim_party : "ssr_party_id (is_current row)"
+    dim_party ||--o{ dim_party_address : ssr_party_id
+
+    fct_order {
+        STRING order_key PK
+        STRING affiliate_cd FK
+        INT64 ordering_account_id FK
+        DATE order_date FK
+        DATETIME order_ts
+        STRING order_status
+        STRING currency_cd
+        STRING sales_channel_cd
+        BOOL is_registration_order
+        BOOL is_renewal_order
+        BOOL is_subscription_order
+        NUMERIC total_order_value_amt
+        NUMERIC gross_price_amt
+        NUMERIC discount_amt
+        NUMERIC refund_amt
+        NUMERIC total_pv_amt
+        NUMERIC total_bv_amt
+    }
+    fct_order_lines {
+        STRING order_line_key PK
+        STRING order_key FK
+        INT64 ordered_qty
+        INT64 shipped_qty
+        INT64 cancelled_qty
+    }
+    fct_adjustment {
+        STRING adjustment_key PK
+        STRING order_key FK
+        STRING adjustment_type
+        NUMERIC discount_amt
+    }
+    fct_payment {
+        STRING payment_key PK
+        STRING order_key FK
+        STRING payment_method_cd
+        NUMERIC payment_value_amt
+    }
+    fct_shipment {
+        STRING shipment_key PK
+        STRING order_key FK
+        NUMERIC fulfilled_qty
+        NUMERIC order_to_ship_hours
+    }
+    dim_affiliate {
+        INT64 affiliate_id PK
+        STRING affiliate_name
+        STRING affiliate_full_name
+        STRING default_iso_currency_cd
+    }
+    dim_date {
+        DATE full_date PK
+        INT64 year
+        INT64 quarter
+        INT64 mo_yr_key_no
+        INT64 fiscal_year
+        STRING fiscal_qtr
+        INT64 fiscal_month
+    }
+    dim_account {
+        INT64 account_key PK
+        INT64 affiliate_id
+        INT64 account_id
+        DATETIME valid_from_ts
+        DATETIME valid_to_ts
+        BOOL is_current
+        STRING account_type_cd
+        STRING account_type_desc
+        STRING account_status_name
+        BOOL is_active
+        STRING business_nature_name
+        STRING segment_name
+    }
+    dim_account_monthly_snapshot {
+        INT64 affiliate_id
+        INT64 account_id
+        INT64 snapshot_month_key
+        DATE snapshot_date
+        INT64 account_key
+        STRING account_type_cd
+        BOOL is_active
+    }
+    fct_account_contract {
+        INT64 contract_key PK
+        INT64 affiliate_id
+        INT64 account_id
+        STRING contract_type_cd
+        DATE signed_date
+        DATE accepted_date
+        DATE end_date
+    }
+    bridge_account_party {
+        INT64 affiliate_id PK
+        INT64 account_id PK
+        NUMERIC ssr_party_id PK
+        BOOL is_deleted_link
+        BOOL is_primary_party
+    }
+    dim_party {
+        INT64 party_key PK
+        NUMERIC ssr_party_id
+        BOOL is_current
+        STRING party_type_desc
+        STRING gender_desc
+        DATE date_of_birth
+        STRING marital_status_desc
+        STRING nationality_country_name
+    }
+    dim_party_address {
+        NUMERIC ssr_party_id PK
+        STRING comm_usg_typ_cd PK
+        DATETIME valid_from_ts PK
+        BOOL is_current
+        BOOL is_active
+        BOOL is_primary
+        BOOL is_preferred
+        STRING country_code
+        STRING state_cd
+        STRING city_name
+    }

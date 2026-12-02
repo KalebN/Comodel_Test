@@ -1,0 +1,99 @@
+unique_name: Account Dimension
+object_type: dimension
+label: Account
+description: Account (SCD2). Facts join the version in effect at the event (order time or month end), so Account Type is point in time; Current Account Type is today's value. 'Unmatched' = no account version could be linked; 'Not Recorded' = the source holds no value.
+type: standard
+hierarchies:
+- unique_name: Account Hierarchy
+  label: Account
+  folder: Attributes - Account
+  filter_empty: 'yes'
+  levels:
+  - unique_name: Account
+    secondary_attributes:
+    - unique_name: Current Account Type
+      label: Current Account Type
+      description: The account's type today (current version), regardless of when the event happened. Contrast Account Type (point in time).
+      folder: Attributes - Account
+      dataset: qds_account
+      name_column: current_account_type_desc
+      key_columns:
+      - current_account_type_desc
+  - unique_name: Account Version
+    is_hidden: true
+- unique_name: Account Type Hierarchy
+  label: Account Type
+  folder: Attributes - Account
+  filter_empty: 'yes'
+  levels:
+  - unique_name: Account Type
+  - unique_name: Account Version
+    is_hidden: true
+- unique_name: Account Status Hierarchy
+  label: Account Status
+  folder: Attributes - Account
+  filter_empty: 'yes'
+  levels:
+  - unique_name: Account Status
+  - unique_name: Account Version
+    is_hidden: true
+- unique_name: Business Nature Hierarchy
+  label: Business Nature
+  folder: Attributes - Account
+  filter_empty: 'yes'
+  levels:
+  - unique_name: Business Nature
+  - unique_name: Account Version
+    is_hidden: true
+level_attributes:
+- unique_name: Account
+  label: Account
+  description: Account number within its market (market + account number identify the account).
+  dataset: qds_account
+  key_columns:
+  - affiliate_id
+  - account_id
+  name_column: account_label
+- unique_name: Account Version
+  label: Account Version
+  description: Hidden SCD2 account version key; the join target for facts.
+  dataset: qds_account
+  is_hidden: true
+  key_columns:
+  - account_key
+  name_column: account_key
+- unique_name: Account Type
+  label: Account Type
+  description: Account type in effect at the event (point in time), e.g. business owner (ABO), Member, Customer, ProvisionalABO.
+  dataset: qds_account
+  key_columns:
+  - account_type_cd
+  - account_type_desc
+  name_column: account_type_desc
+- unique_name: Account Status
+  label: Account Status
+  description: Account status in effect at the event.
+  dataset: qds_account
+  key_columns:
+  - account_status_name
+  name_column: account_status_name
+- unique_name: Business Nature
+  label: Business Nature
+  description: Business nature of the account version in effect at the event.
+  dataset: qds_account
+  key_columns:
+  - business_nature_name
+  name_column: business_nature_name
+relationships:
+- unique_name: Account_to_Party_Bridge
+  from:
+    dataset: qds_account
+    hierarchy: Account Hierarchy
+    level: Account Version
+    join_columns:
+    - affiliate_id
+    - account_id
+  to:
+    dimension: Account Party Bridge
+    level: Account Party Bridge Key
+  type: embedded

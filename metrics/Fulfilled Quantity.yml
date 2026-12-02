@@ -1,0 +1,9 @@
+unique_name: Fulfilled Quantity
+object_type: metric
+label: Fulfilled Quantity
+description: Units fulfilled.
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_shipment
+column: fulfilled_qty

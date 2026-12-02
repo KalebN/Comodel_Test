@@ -1,0 +1,14 @@
+unique_name: Renewal Rate LY
+object_type: metric_calc
+label: Renewal Rate LY
+description: 'Renewal Rate for the same period one year earlier (ABOs Renewed / ABOs Eligible, both a year back: the prior renewal cohort). Uses the fiscal year when a fiscal level is in the query, otherwise the calendar year; empty when there is no prior-year data. Use one calendar (calendar or fiscal) per query.'
+format: percent
+expression: |-
+  CASE
+    WHEN ISEMPTY([Measures].[ABOs Renewed]) OR ISEMPTY([Measures].[ABOs Eligible for Renewal]) THEN NULL
+    WHEN NOT ISEMPTY((ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[ABOs Renewed]))
+      THEN (ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[ABOs Renewed]) / (ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[ABOs Eligible for Renewal])
+    WHEN NOT ISEMPTY((ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[ABOs Renewed]))
+      THEN (ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[ABOs Renewed]) / (ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[ABOs Eligible for Renewal])
+    ELSE NULL
+  END

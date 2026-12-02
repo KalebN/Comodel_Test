@@ -1,0 +1,168 @@
+unique_name: order_account_analytics
+object_type: model
+label: Order & Account Analytics
+description: Orders, order lines, adjustments, payments and shipments with point-in-time account, market, calendar + fiscal date and party (via bridge); Repeat Buyer and Renewal monthly snapshot metrics with last-year comparisons. Local currency, no conversion.
+visible: true
+relationships:
+- unique_name: fct_order_to_Order
+  from:
+    dataset: fct_order
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_order_lines_to_Order
+  from:
+    dataset: fct_order_lines
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_adjustment_to_Order
+  from:
+    dataset: fct_adjustment
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_payment_to_Order
+  from:
+    dataset: fct_payment
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_shipment_to_Order
+  from:
+    dataset: fct_shipment
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: repeat_buyer_date
+  from:
+    dataset: qds_repeat_buyer_monthly
+    join_columns:
+    - month_date
+  to:
+    dimension: Date_Dim
+    level: Date_Dim Level
+- unique_name: repeat_buyer_market
+  from:
+    dataset: qds_repeat_buyer_monthly
+    join_columns:
+    - affiliate_id
+  to:
+    dimension: Market Dimension
+    level: Market
+- unique_name: repeat_buyer_account
+  from:
+    dataset: qds_repeat_buyer_monthly
+    join_columns:
+    - account_key
+  to:
+    dimension: Account Dimension
+    level: Account Version
+- unique_name: renewal_date
+  from:
+    dataset: qds_renewal_monthly
+    join_columns:
+    - month_date
+  to:
+    dimension: Date_Dim
+    level: Date_Dim Level
+- unique_name: renewal_market
+  from:
+    dataset: qds_renewal_monthly
+    join_columns:
+    - affiliate_id
+  to:
+    dimension: Market Dimension
+    level: Market
+- unique_name: renewal_account
+  from:
+    dataset: qds_renewal_monthly
+    join_columns:
+    - account_key
+  to:
+    dimension: Account Dimension
+    level: Account Version
+dimensions:
+- Payment Method Dimension
+- Adjustment Type Dimension
+metrics:
+- unique_name: Order Count
+  folder: Metrics - Orders
+- unique_name: Ordering Accounts
+  folder: Metrics - Orders
+- unique_name: m_fct_order_gross_price_amt_sum
+  folder: Metrics - Order Amounts
+- unique_name: Total Order Value
+  folder: Metrics - Order Amounts
+- unique_name: Order Discount Amount
+  folder: Metrics - Order Amounts
+- unique_name: Refund Amount
+  folder: Metrics - Order Amounts
+- unique_name: Total PV
+  folder: Metrics - Order Amounts
+- unique_name: Total BV
+  folder: Metrics - Order Amounts
+- unique_name: Order Line Count
+  folder: Metrics - Lines
+- unique_name: Ordered Quantity
+  folder: Metrics - Lines
+- unique_name: Shipped Quantity
+  folder: Metrics - Lines
+- unique_name: Cancelled Quantity
+  folder: Metrics - Lines
+- unique_name: Adjustment Count
+  folder: Metrics - Adjustments
+- unique_name: Adjustment Discount Amount
+  folder: Metrics - Adjustments
+- unique_name: Payment Count
+  folder: Metrics - Payments
+- unique_name: Payment Value Amount
+  folder: Metrics - Payments
+- unique_name: Shipment Count
+  folder: Metrics - Shipments
+- unique_name: Fulfilled Quantity
+  folder: Metrics - Shipments
+- unique_name: Average Order to Ship Hours
+  folder: Metrics - Shipments
+- unique_name: Repeat Buyers
+  folder: Metrics - Repeat Buyer
+- unique_name: Buyers in Month
+  folder: Metrics - Repeat Buyer
+- unique_name: Active Buyers 3M
+  folder: Metrics - Repeat Buyer
+- unique_name: ABOs Eligible for Renewal
+  folder: Metrics - Renewal
+- unique_name: ABOs Renewed
+  folder: Metrics - Renewal
+- unique_name: ABOs Still Active
+  folder: Metrics - Renewal
+- unique_name: Average Order Value
+  folder: Metrics - Order Amounts
+- unique_name: Lines per Order
+  folder: Metrics - Lines
+- unique_name: Repeat Buyer Rate
+  folder: Metrics - Repeat Buyer
+- unique_name: Repeat Buyers LY
+  folder: Metrics - Repeat Buyer
+- unique_name: Repeat Buyer Rate LY
+  folder: Metrics - Repeat Buyer
+- unique_name: Repeat Buyer Rate YoY Change
+  folder: Metrics - Repeat Buyer
+- unique_name: Renewal Rate
+  folder: Metrics - Renewal
+- unique_name: Renewal Rate LY
+  folder: Metrics - Renewal
+- unique_name: Renewal Rate YoY Change
+  folder: Metrics - Renewal
+- unique_name: ABO Retention Rate
+  folder: Metrics - Renewal

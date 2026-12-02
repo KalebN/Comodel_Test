@@ -1,0 +1,6 @@
+unique_name: Repeat Buyer Rate
+object_type: metric_calc
+label: Repeat Buyer Rate
+description: Repeat Buyers / Active Buyers (3-Month). Blank for the first two months of a market's order data (incomplete 3-month window). Shows the last month of a longer period. Use one calendar (calendar or fiscal) per query.
+format: percent
+expression: Divide([Measures].[Repeat Buyers], [Measures].[Active Buyers 3M])

@@ -1,0 +1,6 @@
+unique_name: con_amw-semantic-layer-poc-dev_order_mart
+object_type: connection
+label: Order Mart
+as_connection: Amway_GBQ
+database: amw-semantic-layer-poc-dev
+schema: order_mart

@@ -1,0 +1,9 @@
+unique_name: Shipped Quantity
+object_type: metric
+label: Shipped Quantity
+description: Units shipped.
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order_lines
+column: shipped_qty

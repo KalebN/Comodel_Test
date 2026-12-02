@@ -1,0 +1,6 @@
+unique_name: ABO Retention Rate
+object_type: metric_calc
+label: ABO Retention Rate
+description: 'ABOs Still Active / ABOs Eligible for Renewal: share of eligible ABOs still active at month end (alternative to the contract-based Renewal Rate).'
+format: percent
+expression: Divide([Measures].[ABOs Still Active], [Measures].[ABOs Eligible for Renewal])

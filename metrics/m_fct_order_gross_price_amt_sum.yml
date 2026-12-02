@@ -1,0 +1,9 @@
+unique_name: m_fct_order_gross_price_amt_sum
+object_type: metric
+label: Gross Price Amount
+description: 'Gross price of orders. In local currency (yen for Japan, won for Korea): compare within a market, not across markets.'
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order
+column: gross_price_amt

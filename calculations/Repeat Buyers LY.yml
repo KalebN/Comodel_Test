@@ -1,0 +1,14 @@
+unique_name: Repeat Buyers LY
+object_type: metric_calc
+label: Repeat Buyers LY
+description: Repeat Buyers for the same period one year earlier. Uses the fiscal year when a fiscal level is in the query, otherwise the calendar year; empty when there is no prior-year data. Use one calendar (calendar or fiscal) per query.
+format: '#,##0'
+expression: |-
+  CASE
+    WHEN ISEMPTY([Measures].[Repeat Buyers]) THEN NULL
+    WHEN NOT ISEMPTY((ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[Repeat Buyers]))
+      THEN (ParallelPeriod([Date_Dim].[Fiscal_Hierarchy].[fiscal_year], 1, [Date_Dim].[Fiscal_Hierarchy].CurrentMember), [Measures].[Repeat Buyers])
+    WHEN NOT ISEMPTY((ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[Repeat Buyers]))
+      THEN (ParallelPeriod([Date_Dim].[Date_Dim_Hierarchy].[year], 1, [Date_Dim].[Date_Dim_Hierarchy].CurrentMember), [Measures].[Repeat Buyers])
+    ELSE NULL
+  END

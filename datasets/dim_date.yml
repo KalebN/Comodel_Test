@@ -1,0 +1,164 @@
+unique_name: dim_date
+object_type: dataset
+label: dim_date
+description: Calendar + fiscal (Sep-Aug) date dimension from dates_mart.dim_date, limited to 2016-09-01 (start of FY 2017) through the end of the current fiscal year (31 Aug).
+connection_id: con_amw-semantic-layer-poc-dev_dates_mart
+sql: |
+  /* Only the years the data covers: FY 2017 (from 1 Sep 2016) through the end of the current fiscal year (31 Aug). */
+  SELECT *
+  FROM `amw-semantic-layer-poc-dev.dates_mart.dim_date`
+  WHERE full_date >= DATE '2016-09-01'
+    AND full_date <= DATE(EXTRACT(YEAR FROM CURRENT_DATE()) + IF(EXTRACT(MONTH FROM CURRENT_DATE()) >= 9, 1, 0), 8, 31)
+columns:
+- name: full_date
+  data_type: date
+- name: mo_yr_key_no
+  data_type: long
+- name: date_key_no
+  data_type: string
+- name: year
+  data_type: long
+- name: quarter
+  data_type: long
+- name: month
+  data_type: long
+- name: month_name
+  data_type: string
+- name: year_week
+  data_type: long
+- name: month_day
+  data_type: long
+- name: week_day
+  data_type: string
+- name: week_day_name
+  data_type: string
+- name: workday_flag
+  data_type: string
+- name: fiscal_year
+  data_type: long
+- name: fiscal_qtr
+  data_type: string
+- name: fiscal_month
+  data_type: long
+- name: fiscal_week
+  data_type: long
+- name: prev_full_date
+  data_type: date
+- name: prev_mo_yr_key_no
+  data_type: long
+- name: prev_date_key_no
+  data_type: string
+- name: prev_year
+  data_type: long
+- name: prev_quarter
+  data_type: long
+- name: prev_month
+  data_type: long
+- name: prev_month_name
+  data_type: string
+- name: prev_year_week
+  data_type: long
+- name: prev_month_day
+  data_type: long
+- name: prev_week_day
+  data_type: string
+- name: prev_week_day_name
+  data_type: string
+- name: prev_workday_flag
+  data_type: string
+- name: prev_fiscal_year
+  data_type: long
+- name: prev_fiscal_qtr
+  data_type: string
+- name: prev_fiscal_month
+  data_type: long
+- name: prev_fiscal_week
+  data_type: long
+- name: lyr_full_date
+  data_type: date
+- name: lyr_mo_yr_key_no
+  data_type: long
+- name: lyr_date_key_no
+  data_type: string
+- name: lyr_year
+  data_type: long
+- name: lyr_quarter
+  data_type: long
+- name: lyr_month
+  data_type: long
+- name: lyr_month_name
+  data_type: string
+- name: lyr_year_week
+  data_type: long
+- name: lyr_month_day
+  data_type: long
+- name: lyr_week_day
+  data_type: string
+- name: lyr_week_day_name
+  data_type: string
+- name: lyr_workday_flag
+  data_type: string
+- name: lyr_fiscal_year
+  data_type: long
+- name: lyr_fiscal_qtr
+  data_type: string
+- name: lyr_fiscal_month
+  data_type: long
+- name: lyr_fiscal_week
+  data_type: long
+- name: current_day_flag
+  data_type: string
+- name: current_month_flag
+  data_type: string
+- name: current_quarter_flag
+  data_type: string
+- name: current_fiscal_quarter_flag
+  data_type: string
+- name: current_year_flag
+  data_type: string
+- name: current_fiscal_year_flag
+  data_type: string
+- name: completed_last_month_flag
+  data_type: string
+- name: completed_last_quarter_flag
+  data_type: string
+- name: completed_last_fiscal_quarter_flag
+  data_type: string
+- name: completed_month_in_current_year_flag
+  data_type: string
+- name: completed_month_in_current_fiscal_year_flag
+  data_type: string
+- name: completed_month_in_current_or_previous_year_flag
+  data_type: string
+- name: completed_month_in_current_or_previous_fiscal_year_flag
+  data_type: string
+- name: last_day_of_month_flag
+  data_type: string
+- name: future_date_flag
+  data_type: string
+- name: newday
+  data_type: string
+- name: quarter_name
+  data_type: string
+  sql: concat(cast(year as string), ' Q', cast(quarter as string))
+- name: month_label
+  data_type: string
+  sql: format_date('%Y-%m', full_date)
+- name: fiscal_year_name
+  data_type: string
+  sql: concat('FY ', cast(fiscal_year as string))
+- name: fiscal_month_label
+  data_type: string
+  sql: concat('FY ', cast(fiscal_year as string), ' M', lpad(cast(fiscal_month as string), 2, '0'), ' (', format_date('%b', full_date), ')')
+- name: fiscal_quarter_label
+  data_type: string
+  sql: concat('FY ', cast(fiscal_year as string), ' Q', cast(fiscal_qtr as string))
+- name: prior_year
+  data_type: long
+  sql: year - 1
+- name: prior_mo_yr_key_no
+  data_type: long
+  sql: mo_yr_key_no - 100
+- name: prior_fiscal_year
+  data_type: long
+  sql: fiscal_year - 1

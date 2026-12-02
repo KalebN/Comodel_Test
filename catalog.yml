@@ -1,0 +1,7 @@
+unique_name: order_account_analytics_catalog
+object_type: catalog
+label: Order & Account Analytics
+description: 'Order and account analytics for a direct-selling business in two markets (Japan, Korea): order star (header, lines, adjustments, payments, shipments), point-in-time account (SCD2), market, calendar + fiscal (Sep-Aug) date, party via a many-to-many bridge, and Repeat Buyer and Renewal snapshot metrics. Amounts are in local currency (no conversion).'
+version: 1.7
+aggressive_agg_promotion: false
+build_speculative_aggs: false

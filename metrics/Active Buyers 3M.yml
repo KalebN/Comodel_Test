@@ -1,0 +1,13 @@
+unique_name: Active Buyers 3M
+object_type: metric
+label: Active Buyers (3-Month)
+description: Accounts with an order in any of the last 3 months. Denominator for Repeat Buyer Rate. Shows the last month of a longer period (quarter, year). Do not filter on this measure directly; filter on its rate or on dates instead.
+calculation_method: sum
+format: '#,##0'
+semi_additive:
+  position: last
+  relationships:
+  - repeat_buyer_date
+unrelated_dimensions_handling: repeat
+dataset: qds_repeat_buyer_monthly
+column: active_3m_flag

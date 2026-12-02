@@ -1,0 +1,6 @@
+unique_name: con_amw-semantic-layer-poc-dev_common_mart
+object_type: connection
+label: Common Mart
+as_connection: Amway_GBQ
+database: amw-semantic-layer-poc-dev
+schema: common_mart

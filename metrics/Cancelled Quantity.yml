@@ -1,0 +1,9 @@
+unique_name: Cancelled Quantity
+object_type: metric
+label: Cancelled Quantity
+description: Units cancelled.
+calculation_method: sum
+format: '#,##0'
+unrelated_dimensions_handling: repeat
+dataset: fct_order_lines
+column: cancelled_qty
